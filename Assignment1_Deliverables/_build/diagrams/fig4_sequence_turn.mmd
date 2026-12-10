@@ -1,0 +1,36 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as UI / API
+  participant DM as DialogueManager
+  participant NLU as HybridNLU
+  participant LLM as LLMClient
+  participant H as policies,<br/>corrections
+  participant ST as DialogueState
+  participant DB as SessionStore
+  U->>UI: message
+  UI->>DM: handle_turn(state, text)
+  DM->>NLU: understand(text, merchants, hint)
+  NLU->>NLU: entities, classifier
+  alt confidence >= 0.50 and cue present
+    NLU-->>DM: NLUResult (nlp)
+  else unsure or cue missing
+    NLU->>LLM: generate_json(schema)
+    alt valid JSON
+      LLM-->>NLU: LLMIntentOutput
+      NLU-->>DM: NLUResult (llm)
+    else timeout, error, circuit open
+      LLM--xNLU: LLMError
+      NLU-->>DM: NLUResult (nlp_fallback)
+    end
+  end
+  DM->>H: missing slot? resolve targets
+  H->>ST: read focus, queue, last_listed
+  DM->>H: run intent handler
+  H->>ST: snapshot, update candidates
+  H-->>DM: Change (old to new, totals)
+  DM->>DM: template reply, safe_rephrase
+  DM->>ST: record_turn
+  DM->>DB: save(state)
+  DM-->>UI: BotReply
+  UI-->>U: rendered reply

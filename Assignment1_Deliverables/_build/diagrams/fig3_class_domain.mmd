@@ -1,0 +1,89 @@
+classDiagram
+  direction TB
+  class Transaction {
+    <<frozen>>
+    +txn_id: str
+    +date: date
+    +description: str
+    +amount: Decimal
+    +type: TxnType
+  }
+  class IngestResult {
+    +source: str
+    +transactions: tuple
+    +row_errors: tuple
+    +fatal_error: str
+    +ok() bool
+  }
+  class Series {
+    +merchant: str
+    +plan_label: str
+    +transactions: tuple
+    +reasons: frozenset
+    +frequency_hint: Frequency
+  }
+  class RecurringCandidate {
+    <<frozen>>
+    +candidate_id: str
+    +merchant: str
+    +plan_label: str
+    +frequency: Frequency
+    +typical_amount: Decimal
+    +confidence: float
+    +status: CandidateStatus
+    +reasons: tuple
+  }
+  class Evidence {
+    <<frozen>>
+    +txn_ids: tuple
+    +dates: tuple
+    +amounts: tuple
+    +interval_median_days: float
+    +interval_std_days: float
+    +amount_cv: float
+  }
+  class DetectionResult {
+    +candidates: tuple
+    +n_transactions: int
+    +ambiguous() list
+  }
+  class MonthlyBreakdown {
+    +lines: tuple
+    +total: Decimal
+    +yearly_total() Decimal
+  }
+  class Frequency {
+    <<enumeration>>
+    WEEKLY
+    MONTHLY
+    QUARTERLY
+    YEARLY
+    IRREGULAR
+  }
+  class AmbiguityReason {
+    <<enumeration>>
+    SINGLE_OCCURRENCE
+    FEW_OCCURRENCES
+    PRICE_CHANGE
+    VARIABLE_AMOUNT
+    MULTIPLE_PLANS
+    MIXED_MERCHANT
+    IRREGULAR_INTERVAL
+  }
+  class CandidateStatus {
+    <<enumeration>>
+    DETECTED
+    AMBIGUOUS
+    CONFIRMED
+    REJECTED
+    CANCELLED
+  }
+  IngestResult o-- "*" Transaction
+  Series ..> RecurringCandidate : analyse_series
+  Series o-- "1..*" Transaction
+  RecurringCandidate *-- Evidence
+  RecurringCandidate --> Frequency
+  RecurringCandidate --> CandidateStatus
+  RecurringCandidate --> "*" AmbiguityReason
+  DetectionResult o-- "*" RecurringCandidate
+  MonthlyBreakdown ..> RecurringCandidate : monthly_breakdown

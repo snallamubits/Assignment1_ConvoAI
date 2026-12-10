@@ -1,0 +1,19 @@
+stateDiagram-v2
+  direction TB
+  [*] --> IDLE : new session
+  IDLE --> NEED_STATEMENT : request needs data,<br/>no statement
+  NEED_STATEMENT --> CONFIRMING : statement loaded,<br/>ambiguous charges queued
+  NEED_STATEMENT --> SUMMARY : statement loaded,<br/>nothing to confirm
+  IDLE --> CONFIRMING : load statement,<br/>ambiguous charges queued
+  IDLE --> SUMMARY : load statement,<br/>nothing to confirm
+  CONFIRMING --> SUMMARY : queue empty
+  SUMMARY --> CONFIRMING : new statement with<br/>ambiguous charges
+  note right of CONFIRMING
+    yes / no / frequency advance the queue.
+    Corrections, follow-ups, what-if and
+    undo keep the stage and queue position.
+  end note
+  note right of SUMMARY
+    correct, cancel, undo, explain,
+    what-if and export stay in SUMMARY.
+  end note

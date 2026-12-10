@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 28, "padding": 6}}}%%
+flowchart TB
+  A["Statement CSV"] --> B["validate_row<br/>per line"]
+  B -->|"bad row"| B1["RowError(line, code)<br/>skipped, reported"]
+  B -->|"valid row"| D{"type = debit?"}
+  D -->|"credit"| D1["ignored"]
+  D -->|"debit"| E["group_debits<br/>normalise to merchant"]
+  E --> F{"group regular<br/>as a whole?"}
+  F -->|yes| H["one Series"]
+  F -->|no| I{"regular<br/>exact-amount<br/>clusters?"}
+  I -->|"2 or more"| J["Series per cluster<br/>MULTIPLE_PLANS"]
+  I -->|"1"| K["Series + one-offs<br/>MIXED_MERCHANT"]
+  I -->|"0"| L{"single charge =<br/>known plan price?"}
+  L -->|yes| M["SINGLE_OCCURRENCE<br/>yearly assumed"]
+  L -->|no| N["not recurring"]
+  H --> O["analyse_series"]
+  J --> O
+  K --> O
+  M --> O

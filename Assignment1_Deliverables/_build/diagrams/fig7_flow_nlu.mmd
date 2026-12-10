@@ -1,0 +1,16 @@
+%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 6}}}%%
+flowchart TB
+  A["User text<br/>normalise, cap at 500 characters"] --> C["extract_entities (rules)<br/>amount, month, frequency, ordinal,<br/>statement, merchants<br/>then mask entities"]
+  C --> E["IntentClassifier.predict<br/>TF-IDF + LogisticRegression"]
+  E --> F{"confidence >= 0.50?"}
+  F -->|yes| G{"state-changing intent<br/>without cue word?"}
+  G -->|no| H["NLUResult<br/>source = nlp"]
+  G -->|yes| I
+  F -->|no| I{"LLM enabled and<br/>circuit closed?"}
+  I -->|no| K["keep classifier answer<br/>source = nlp_fallback"]
+  I -->|yes| J["LLMClient.generate_json<br/>retries, schema validation"]
+  J -->|"error or invalid"| K
+  J -->|"valid JSON"| L["merge intent, known merchants,<br/>frequency (never amounts)"]
+  L --> M{"cue word missing for<br/>cancel / confirm / reject?"}
+  M -->|no| O["NLUResult<br/>source = llm"]
+  M -->|yes| N["source = llm,<br/>needs_confirmation = true<br/>manager asks yes/no"]

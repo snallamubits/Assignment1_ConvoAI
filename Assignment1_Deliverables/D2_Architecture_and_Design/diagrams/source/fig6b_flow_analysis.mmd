@@ -1,0 +1,12 @@
+%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 6}}}%%
+flowchart TB
+  O["Series"] --> P{"median gap gives<br/>a frequency?"}
+  P -->|"IRREGULAR"| N["not recurring"]
+  P -->|"weekly to yearly"| Q{"2 charges and amounts<br/>differ by more than 2 %?"}
+  Q -->|yes| N
+  Q -->|no| R["amount checks (price step, CV > 2 %)<br/>confidence = 0.4 regularity<br/>+ 0.3 amount + 0.3 occurrences"]
+  R --> T{"any ambiguity<br/>reason?"}
+  T -->|no| U["status DETECTED"]
+  T -->|yes| V["status AMBIGUOUS<br/>(asked in dialogue)"]
+  U --> W["RecurringCandidate + Evidence<br/>monthly: yearly/12, weekly x 52/12,<br/>quarterly/3"]
+  V --> W

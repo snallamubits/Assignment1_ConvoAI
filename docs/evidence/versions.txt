@@ -1,0 +1,24 @@
+python: 3.12.13
+platform: macOS-27.2.1-arm64-arm-64bit
+llm provider (default): gemini, model: gemini-3.1-flash-lite
+llm temperature: 0.0
+llm timeout (s): 15.0, retries: 2
+nlu confidence threshold: 0.5
+seeds: statements 17, nlu training data 17, detection stress tests 1-5, threshold split-half 0-4
+tests: offline, mock LLM (no network, no key)
+
+packages:
+pydantic==2.14.4
+python-dotenv==1.2.4
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+RapidFuzz==3.14.7
+google-genai==3.8.0
+httpx2==2.18.1
+streamlit==1.68.0
+fastapi==0.165.2
+uvicorn==0.56.0
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.6

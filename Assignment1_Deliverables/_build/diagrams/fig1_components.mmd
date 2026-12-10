@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 40}}}%%
+flowchart TB
+  U([User]) --> UI["Presentation (M4)<br/>Streamlit UI: ui/streamlit_app.py<br/>FastAPI: api.py<br/>service.py wires the components"]
+  UI --> DM["Dialogue manager (M3)<br/>manager.py: handle_turn<br/>policies.py: slots, references<br/>corrections.py: edit, undo, what-if<br/>responses.py: templates, number check<br/>state.py: DialogueState"]
+  DM --> HY["Understanding (M1)<br/>hybrid.py: HybridNLU<br/>classifier.py: TF-IDF + LogReg<br/>entities.py, merchant_normaliser.py"]
+  DM --> DET["Detection (M2)<br/>ingest.py, validate.py<br/>grouping.py, recurrence.py<br/>engine.py, monthly.py, explain.py"]
+  DM --> STORE[("SessionStore<br/>SQLite")]
+  HY -. "confidence below 0.50" .-> CL["LLM client (M4)<br/>client.py: retry, schema check,<br/>circuit breaker<br/>providers: Gemini, Groq, mock"]
+  DM -. "optional rephrase" .-> CL
+  CL -. HTTPS .-> EXT{{"Gemini / Groq API"}}
+  ALI[("merchant_aliases.json")] --- HY
+  CSV[("Statement CSV")] --> DET
+  DET -. "merchant names" .-> HY
