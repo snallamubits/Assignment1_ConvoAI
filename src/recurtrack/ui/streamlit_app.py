@@ -12,14 +12,14 @@ Layout
 All conversation logic lives in ``DialogueManager`` (M3). This file only renders.
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  
-
 from __future__ import annotations
 
 import streamlit as st
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2])) 
 
 from recurtrack.config import Provider, configure_logging, load_settings, with_api_key
 from recurtrack.dialogue.responses import BotReply
